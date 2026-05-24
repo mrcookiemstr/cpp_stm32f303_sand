@@ -3,7 +3,7 @@
 namespace sand {
 
 namespace {
-constexpr uint8_t kCmdPrefix = 0x00;
+constexpr uint8_t kCmdPrefix  = 0x00;
 constexpr uint8_t kDataPrefix = 0x40;
 
 // 5x7 font (simplified ASCII 32-126)
@@ -16,7 +16,7 @@ constexpr uint8_t kFont5x7[95][5] = {
     {0x23, 0x13, 0x08, 0x64, 0x62},  // %
     {0x36, 0x49, 0x55, 0x22, 0x50},  // &
     {0x00, 0x05, 0x03, 0x00, 0x00},  // '
-    {0x00, 0x1c, 0x22, 0x41, 0x00},  // ( 
+    {0x00, 0x1c, 0x22, 0x41, 0x00},  // (
     {0x00, 0x41, 0x22, 0x1c, 0x00},  // )
     {0x14, 0x08, 0x3e, 0x08, 0x14},  // *
     {0x08, 0x08, 0x3e, 0x08, 0x08},  // +
@@ -106,8 +106,7 @@ constexpr uint8_t kFont5x7[95][5] = {
 };
 }  // namespace
 
-SSD1306::SSD1306(I2C_HandleTypeDef* hi2c)
-    : hi2c_(hi2c), display_on_(false) {
+SSD1306::SSD1306(I2C_HandleTypeDef* hi2c) : hi2c_(hi2c), display_on_(false) {
     memset(buffer_, 0, sizeof(buffer_));
 }
 
@@ -155,7 +154,8 @@ bool SSD1306::InitSequence() {
 
 bool SSD1306::WriteCommand(uint8_t cmd) {
     uint8_t data[2] = {kCmdPrefix, cmd};
-    return HAL_I2C_Master_Transmit(hi2c_, kI2cAddr << 1, data, 2, 100) == HAL_OK;
+    return HAL_I2C_Master_Transmit(hi2c_, kI2cAddr << 1, data, 2, 100) ==
+           HAL_OK;
 }
 
 bool SSD1306::WriteData(const uint8_t* data, uint16_t size) {
@@ -165,7 +165,8 @@ bool SSD1306::WriteData(const uint8_t* data, uint16_t size) {
         uint16_t chunk = (i + kChunkSize <= size) ? kChunkSize : (size - i);
         uint8_t tx[kChunkSize + 1] = {kDataPrefix};
         memcpy(&tx[1], &data[i], chunk);
-        if (HAL_I2C_Master_Transmit(hi2c_, kI2cAddr << 1, tx, chunk + 1, 100) != HAL_OK) {
+        if (HAL_I2C_Master_Transmit(hi2c_, kI2cAddr << 1, tx, chunk + 1, 100) !=
+            HAL_OK) {
             return false;
         }
     }
@@ -188,19 +189,17 @@ void SSD1306::DisplayOff() {
     }
 }
 
-void SSD1306::ClearDisplay() {
-    memset(buffer_, 0, sizeof(buffer_));
-}
+void SSD1306::ClearDisplay() { memset(buffer_, 0, sizeof(buffer_)); }
 
 void SSD1306::UpdateDisplay() {
     for (uint8_t page = 0; page < 8; page++) {
-        if (!WriteCommand(0xB0 + page)) { // Set page address
+        if (!WriteCommand(0xB0 + page)) {  // Set page address
             return;
         }
-        if (!WriteCommand(0x00)) {        // Set column address low
+        if (!WriteCommand(0x00)) {  // Set column address low
             return;
         }
-        if (!WriteCommand(0x10)) {        // Set column address high
+        if (!WriteCommand(0x10)) {  // Set column address high
             return;
         }
         if (!WriteData(&buffer_[page * 128], 128)) {
@@ -219,7 +218,7 @@ void SSD1306::DrawPixelClipped(int32_t x, int32_t y, bool color) {
     }
 
     uint16_t byte_idx = static_cast<uint16_t>((y / 8) * kWidth + x);
-    uint8_t bit_idx = static_cast<uint8_t>(y % 8);
+    uint8_t bit_idx   = static_cast<uint8_t>(y % 8);
 
     if (color) {
         buffer_[byte_idx] |= (1 << bit_idx);
@@ -228,15 +227,17 @@ void SSD1306::DrawPixelClipped(int32_t x, int32_t y, bool color) {
     }
 }
 
-void SSD1306::DrawLine(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1, bool color) {
+void SSD1306::DrawLine(uint16_t x0, uint16_t y0, uint16_t x1, uint16_t y1,
+                       bool color) {
     DrawLineClipped(x0, y0, x1, y1, color);
 }
 
-void SSD1306::DrawLineClipped(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bool color) {
-    int32_t dx = (x1 > x0) ? (x1 - x0) : (x0 - x1);
-    int32_t dy = (y1 > y0) ? (y1 - y0) : (y0 - y1);
-    int32_t sx = (x0 < x1) ? 1 : -1;
-    int32_t sy = (y0 < y1) ? 1 : -1;
+void SSD1306::DrawLineClipped(int32_t x0, int32_t y0, int32_t x1, int32_t y1,
+                              bool color) {
+    int32_t dx  = (x1 > x0) ? (x1 - x0) : (x0 - x1);
+    int32_t dy  = (y1 > y0) ? (y1 - y0) : (y0 - y1);
+    int32_t sx  = (x0 < x1) ? 1 : -1;
+    int32_t sy  = (y0 < y1) ? 1 : -1;
     int32_t err = dx - dy;
 
     while (true) {
@@ -256,7 +257,8 @@ void SSD1306::DrawLineClipped(int32_t x0, int32_t y0, int32_t x1, int32_t y1, bo
     }
 }
 
-void SSD1306::DrawRect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, bool filled, bool color) {
+void SSD1306::DrawRect(uint16_t x, uint16_t y, uint16_t w, uint16_t h,
+                       bool filled, bool color) {
     if (w == 0 || h == 0) {
         return;
     }
@@ -271,19 +273,20 @@ void SSD1306::DrawRect(uint16_t x, uint16_t y, uint16_t w, uint16_t h, bool fill
             DrawLineClipped(x0, y0 + i, x1, y0 + i, color);
         }
     } else {
-        DrawLineClipped(x0, y0, x1, y0, color); // Top
-        DrawLineClipped(x1, y0, x1, y1, color); // Right
-        DrawLineClipped(x0, y1, x1, y1, color); // Bottom
-        DrawLineClipped(x0, y0, x0, y1, color); // Left
+        DrawLineClipped(x0, y0, x1, y0, color);  // Top
+        DrawLineClipped(x1, y0, x1, y1, color);  // Right
+        DrawLineClipped(x0, y1, x1, y1, color);  // Bottom
+        DrawLineClipped(x0, y0, x0, y1, color);  // Left
     }
 }
 
-void SSD1306::DrawCircle(uint16_t x, uint16_t y, uint16_t radius, bool filled, bool color) {
+void SSD1306::DrawCircle(uint16_t x, uint16_t y, uint16_t radius, bool filled,
+                         bool color) {
     const int32_t cx = x;
     const int32_t cy = y;
-    int32_t px = 0;
-    int32_t py = radius;
-    int32_t d = 3 - 2 * static_cast<int32_t>(radius);
+    int32_t px       = 0;
+    int32_t py       = radius;
+    int32_t d        = 3 - 2 * static_cast<int32_t>(radius);
 
     while (px <= py) {
         if (filled) {
@@ -317,7 +320,7 @@ void SSD1306::DrawChar(uint16_t x, uint16_t y, char c, bool color) {
         return;
     }
 
-    uint8_t char_idx = c - 32;
+    uint8_t char_idx     = c - 32;
     const uint8_t* glyph = kFont5x7[char_idx];
 
     for (uint8_t col = 0; col < 5; col++) {
@@ -353,11 +356,11 @@ void SSD1306::SetContrast(uint8_t value) {
 
 void SSD1306::SetRotation(Rotation rotation) {
     if (rotation == Rotation::kNormal) {
-        WriteCommand(0xA1);        // Normal segment remap
-        WriteCommand(0xC8);        // Normal COM output
+        WriteCommand(0xA1);  // Normal segment remap
+        WriteCommand(0xC8);  // Normal COM output
     } else {
-        WriteCommand(0xA0);        // Flipped segment remap
-        WriteCommand(0xC0);        // Flipped COM output
+        WriteCommand(0xA0);  // Flipped segment remap
+        WriteCommand(0xC0);  // Flipped COM output
     }
 }
 

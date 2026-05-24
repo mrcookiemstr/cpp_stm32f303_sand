@@ -1,6 +1,5 @@
-#include "unity_lite.hpp"
-
 #include "i2c_scan.hpp"
+#include "unity_lite.hpp"
 
 namespace {
 
@@ -9,11 +8,11 @@ namespace {
 // and can be told to fault one address to exercise the error path.
 struct FakeBus {
     const uint8_t* present = nullptr;  // addresses that ACK
-    std::size_t present_n = 0;
-    uint8_t error_addr = 0xFF;  // address that returns kError (0xFF = none)
+    std::size_t present_n  = 0;
+    uint8_t error_addr     = 0xFF;  // address that returns kError (0xFF = none)
 
     // Recording.
-    uint16_t probes = 0;
+    uint16_t probes    = 0;
     uint8_t min_probed = 0xFF;
     uint8_t max_probed = 0x00;
 };
@@ -45,7 +44,7 @@ TEST_CASE("empty bus finds nothing", "[i2c_scan]") {
 TEST_CASE("finds present devices in ascending order", "[i2c_scan]") {
     const uint8_t present[] = {0x68, 0x3C};  // intentionally out of order
     FakeBus bus{};
-    bus.present = present;
+    bus.present   = present;
     bus.present_n = 2;
 
     uint8_t out[16];
@@ -69,7 +68,7 @@ TEST_CASE("scan stays within the reserved-address range", "[i2c_scan]") {
 TEST_CASE("devices beyond capacity set overflow", "[i2c_scan]") {
     const uint8_t present[] = {0x10, 0x20, 0x30, 0x40, 0x50};
     FakeBus bus{};
-    bus.present = present;
+    bus.present   = present;
     bus.present_n = 5;
 
     uint8_t out[2];
@@ -83,8 +82,8 @@ TEST_CASE("devices beyond capacity set overflow", "[i2c_scan]") {
 TEST_CASE("bus errors are counted, not stored as devices", "[i2c_scan]") {
     const uint8_t present[] = {0x3C};
     FakeBus bus{};
-    bus.present = present;
-    bus.present_n = 1;
+    bus.present    = present;
+    bus.present_n  = 1;
     bus.error_addr = 0x50;
 
     uint8_t out[16];
@@ -97,13 +96,13 @@ TEST_CASE("bus errors are counted, not stored as devices", "[i2c_scan]") {
 TEST_CASE("custom range probes only the requested window", "[i2c_scan]") {
     const uint8_t present[] = {0x20, 0x40};
     FakeBus bus{};
-    bus.present = present;
+    bus.present   = present;
     bus.present_n = 2;
 
     uint8_t out[16];
     sand::ScanReport r = sand::scan_bus(fake_probe, &bus, out, 16, 0x20, 0x2F);
-    TEST_ASSERT_EQUAL_UINT32(16, bus.probes);   // 0x20..0x2F inclusive
-    TEST_ASSERT_EQUAL_UINT32(1, r.found);       // 0x40 is outside the window
+    TEST_ASSERT_EQUAL_UINT32(16, bus.probes);  // 0x20..0x2F inclusive
+    TEST_ASSERT_EQUAL_UINT32(1, r.found);      // 0x40 is outside the window
     TEST_ASSERT_EQUAL_UINT32(0x20, out[0]);
 }
 
@@ -128,7 +127,7 @@ TEST_CASE("reversed range returns an empty report", "[i2c_scan]") {
 TEST_CASE("null output buffer behaves like zero capacity", "[i2c_scan]") {
     const uint8_t present[] = {0x10};
     FakeBus bus{};
-    bus.present = present;
+    bus.present   = present;
     bus.present_n = 1;
 
     sand::ScanReport r = sand::scan_bus(fake_probe, &bus, nullptr, 4);

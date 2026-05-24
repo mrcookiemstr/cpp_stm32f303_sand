@@ -1,0 +1,14 @@
+# Google style, adapted for this project:
+#   - 4-space indent (firmware sources use 4, not Google's 2)
+#   - left-aligned pointers/references (Type* p)
+#   - aligned consecutive assignments (matches the HAL init blocks)
+# Vendor/template files (third_party/, firmware_config/, FreeRTOSConfig.h,
+# host_test/stubs/) are excluded from the format gate in CI, not here.
+---
+Language: Cpp
+BasedOnStyle: Google
+IndentWidth: 4
+ColumnLimit: 80
+PointerAlignment: Left
+DerivePointerAlignment: false
+AlignConsecutiveAssignments: Consecutive

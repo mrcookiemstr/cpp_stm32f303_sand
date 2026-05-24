@@ -1,32 +1,31 @@
-#include "unity_lite.hpp"
-
 #include <cstddef>
 #include <cstdint>
 
 #include "ssd1306.hpp"
+#include "unity_lite.hpp"
 
 namespace {
 
 struct I2cTx {
-    uint16_t addr = 0;
-    uint16_t size = 0;
+    uint16_t addr    = 0;
+    uint16_t size    = 0;
     uint8_t data[40] = {};
 };
 
 static I2C_HandleTypeDef mock_hi2c1;
 static I2cTx i2c_tx_log[128];
-static std::size_t i2c_tx_count = 0;
-static std::size_t i2c_ready_count = 0;
-static std::size_t i2c_receive_count = 0;
+static std::size_t i2c_tx_count           = 0;
+static std::size_t i2c_ready_count        = 0;
+static std::size_t i2c_receive_count      = 0;
 static HAL_StatusTypeDef i2c_ready_status = HAL_OK;
-static int i2c_tx_fail_at = -1;
+static int i2c_tx_fail_at                 = -1;
 
 void reset_i2c_mock() {
-    i2c_tx_count = 0;
-    i2c_ready_count = 0;
+    i2c_tx_count      = 0;
+    i2c_ready_count   = 0;
     i2c_receive_count = 0;
-    i2c_ready_status = HAL_OK;
-    i2c_tx_fail_at = -1;
+    i2c_ready_status  = HAL_OK;
+    i2c_tx_fail_at    = -1;
     for (I2cTx& tx : i2c_tx_log) {
         tx = {};
     }
@@ -46,39 +45,39 @@ int count_pixels(const uint8_t* buffer) {
 
 }  // namespace
 
-extern "C" HAL_StatusTypeDef HAL_I2C_Master_Transmit(
-    I2C_HandleTypeDef* hi2c,
-    uint16_t DevAddress,
-    uint8_t* pData,
-    uint16_t Size,
-    uint32_t Timeout) {
+extern "C" HAL_StatusTypeDef HAL_I2C_Master_Transmit(I2C_HandleTypeDef* hi2c,
+                                                     uint16_t DevAddress,
+                                                     uint8_t* pData,
+                                                     uint16_t Size,
+                                                     uint32_t Timeout) {
     (void)hi2c;
     (void)Timeout;
 
     const std::size_t call_index = i2c_tx_count;
     if (i2c_tx_count < (sizeof(i2c_tx_log) / sizeof(i2c_tx_log[0]))) {
         I2cTx& tx = i2c_tx_log[i2c_tx_count];
-        tx.addr = DevAddress;
-        tx.size = Size;
-        const uint16_t copy_size = Size < sizeof(tx.data) ? Size : sizeof(tx.data);
+        tx.addr   = DevAddress;
+        tx.size   = Size;
+        const uint16_t copy_size =
+            Size < sizeof(tx.data) ? Size : sizeof(tx.data);
         for (uint16_t i = 0; i < copy_size; i++) {
             tx.data[i] = pData[i];
         }
     }
     i2c_tx_count++;
 
-    if (i2c_tx_fail_at >= 0 && call_index == static_cast<std::size_t>(i2c_tx_fail_at)) {
+    if (i2c_tx_fail_at >= 0 &&
+        call_index == static_cast<std::size_t>(i2c_tx_fail_at)) {
         return HAL_ERROR;
     }
     return HAL_OK;
 }
 
-extern "C" HAL_StatusTypeDef HAL_I2C_Master_Receive(
-    I2C_HandleTypeDef* hi2c,
-    uint16_t DevAddress,
-    uint8_t* pData,
-    uint16_t Size,
-    uint32_t Timeout) {
+extern "C" HAL_StatusTypeDef HAL_I2C_Master_Receive(I2C_HandleTypeDef* hi2c,
+                                                    uint16_t DevAddress,
+                                                    uint8_t* pData,
+                                                    uint16_t Size,
+                                                    uint32_t Timeout) {
     (void)hi2c;
     (void)DevAddress;
     (void)pData;
@@ -88,11 +87,10 @@ extern "C" HAL_StatusTypeDef HAL_I2C_Master_Receive(
     return HAL_OK;
 }
 
-extern "C" HAL_StatusTypeDef HAL_I2C_IsDeviceReady(
-    I2C_HandleTypeDef* hi2c,
-    uint16_t DevAddress,
-    uint32_t Trials,
-    uint32_t Timeout) {
+extern "C" HAL_StatusTypeDef HAL_I2C_IsDeviceReady(I2C_HandleTypeDef* hi2c,
+                                                   uint16_t DevAddress,
+                                                   uint32_t Trials,
+                                                   uint32_t Timeout) {
     (void)hi2c;
     (void)DevAddress;
     (void)Trials;
@@ -144,7 +142,8 @@ TEST_CASE("SSD1306 I2C address is correct", "[ssd1306]") {
     TEST_ASSERT_EQUAL_UINT32(0x3C, sand::SSD1306::kI2cAddr);
 }
 
-TEST_CASE("SSD1306 update sends data control byte with every data chunk", "[ssd1306]") {
+TEST_CASE("SSD1306 update sends data control byte with every data chunk",
+          "[ssd1306]") {
     reset_i2c_mock();
     sand::SSD1306 display(&mock_hi2c1);
     TEST_ASSERT_TRUE(display.Init());
@@ -189,8 +188,8 @@ TEST_CASE("SSD1306 draw pixel white", "[ssd1306]") {
     display.DrawPixel(10, 10, true);
 
     const uint8_t* buffer = display.GetBuffer();
-    uint16_t byte_idx = (10 / 8) * 128 + 10;
-    uint8_t bit_idx = 10 % 8;
+    uint16_t byte_idx     = (10 / 8) * 128 + 10;
+    uint8_t bit_idx       = 10 % 8;
     TEST_ASSERT_EQUAL_UINT32(1u << bit_idx, buffer[byte_idx]);
 }
 
@@ -202,7 +201,7 @@ TEST_CASE("SSD1306 draw pixel black", "[ssd1306]") {
     display.DrawPixel(20, 20, false);
 
     const uint8_t* buffer = display.GetBuffer();
-    uint16_t byte_idx = (20 / 8) * 128 + 20;
+    uint16_t byte_idx     = (20 / 8) * 128 + 20;
     TEST_ASSERT_EQUAL_UINT32(0, buffer[byte_idx]);
 }
 
@@ -320,7 +319,8 @@ TEST_CASE("SSD1306 draw invalid character is ignored", "[ssd1306]") {
     TEST_ASSERT_EQUAL_UINT32(0, count_pixels(display.GetBuffer()));
 }
 
-TEST_CASE("SSD1306 display on/off only writes when state changes", "[ssd1306]") {
+TEST_CASE("SSD1306 display on/off only writes when state changes",
+          "[ssd1306]") {
     reset_i2c_mock();
     sand::SSD1306 display(&mock_hi2c1);
     TEST_ASSERT_TRUE(display.Init());
@@ -343,7 +343,7 @@ TEST_CASE("SSD1306 get buffer pointer", "[ssd1306]") {
     sand::SSD1306 display(&mock_hi2c1);
 
     const uint8_t* buf_const = display.GetBuffer();
-    uint8_t* buf = display.GetBuffer();
+    uint8_t* buf             = display.GetBuffer();
 
     TEST_ASSERT_TRUE(buf_const != nullptr);
     TEST_ASSERT_TRUE(buf != nullptr);
@@ -376,4 +376,3 @@ TEST_CASE("SSD1306 set rotation", "[ssd1306]") {
     TEST_ASSERT_EQUAL_UINT32(0xA0, i2c_tx_log[2].data[1]);
     TEST_ASSERT_EQUAL_UINT32(0xC0, i2c_tx_log[3].data[1]);
 }
-

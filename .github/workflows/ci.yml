@@ -1,0 +1,67 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+# Cancel superseded runs on the same ref.
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  format:
+    name: clang-format
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      # Pin clang-format to the exact version the tree was formatted with, so
+      # the check never flickers on cross-version formatting differences.
+      - name: Install clang-format 22.1.5
+        run: |
+          python3 -m venv /tmp/cfv
+          /tmp/cfv/bin/pip install --quiet clang-format==22.1.5
+
+      - name: Check formatting
+        run: |
+          files=$(git ls-files '*.cpp' '*.hpp' ':!:third_party/**')
+          echo "Checking:"; echo "$files"
+          echo "$files" | xargs /tmp/cfv/bin/clang-format --dry-run --Werror
+
+  firmware:
+    name: firmware build (-Werror)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Install arm-none-eabi-gcc
+        uses: carlosperate/arm-none-eabi-gcc-action@v1
+        with:
+          release: '13.3.Rel1'
+
+      # STM32CubeF3 is referenced via STM32CUBEF3_DIR (not vendored). Cache the
+      # pinned checkout so only the first run pays the clone cost.
+      - name: Cache STM32CubeF3 v1.11.6
+        id: cube
+        uses: actions/cache@v4
+        with:
+          path: cube_f3
+          key: stm32cubef3-v1.11.6
+
+      - name: Fetch STM32CubeF3 v1.11.6 (HAL + CMSIS device submodules)
+        if: steps.cube.outputs.cache-hit != 'true'
+        run: |
+          git clone --depth 1 --branch v1.11.6 \
+            https://github.com/STMicroelectronics/STM32CubeF3.git cube_f3
+          git -C cube_f3 submodule update --init --depth 1 -- \
+            Drivers/CMSIS/Device/ST/STM32F3xx \
+            Drivers/STM32F3xx_HAL_Driver
+
+      - name: Build firmware
+        env:
+          STM32CUBEF3_DIR: ${{ github.workspace }}/cube_f3
+        run: |
+          cmake -S . -B build/firmware -DSAND_WERROR=ON
+          cmake --build build/firmware --parallel

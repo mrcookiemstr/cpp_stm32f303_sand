@@ -14,6 +14,16 @@ set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 
+# Warnings for first-party targets only (never the vendored HAL/LL/CMSIS libs,
+# which are added with SYSTEM includes in cmake/stm32cubef3.cmake). CI builds
+# with -DSAND_WERROR=ON; pass -DSAND_WERROR=OFF locally to unblock on a new
+# compiler that surfaces fresh warnings.
+option(SAND_WERROR "Treat warnings as errors for first-party targets" ON)
+set(SAND_WARNINGS -Wall -Wextra)
+if(SAND_WERROR)
+    list(APPEND SAND_WARNINGS -Werror)
+endif()
+
 include(cmake/stm32cubef3.cmake)
 
 add_executable(cpp_stm32f303_sand.elf
@@ -31,6 +41,7 @@ target_link_libraries(cpp_stm32f303_sand.elf PRIVATE
     stm32cubef3::hal
     stm32cubef3::ll
 )
+target_compile_options(cpp_stm32f303_sand.elf PRIVATE ${SAND_WARNINGS})
 target_link_options(cpp_stm32f303_sand.elf PRIVATE
     "-T${CMAKE_CURRENT_SOURCE_DIR}/linker/stm32f303k8.ld"
     "-Wl,-Map=${CMAKE_BINARY_DIR}/cpp_stm32f303_sand.map"

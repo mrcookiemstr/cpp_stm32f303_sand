@@ -7,9 +7,10 @@
 //   is redirected there via _write(). Watch it with:
 //       screen /dev/cu.usbmodem<...>  115200
 //
-//   SysTick is owned by FreeRTOS (see FreeRTOSConfig.h handler mapping). We call
-//   HAL_SuspendTick() right after HAL_Init() so the HAL doesn't drive SysTick
-//   before the scheduler reprograms it; tasks use vTaskDelay(), not HAL_Delay().
+//   SysTick is owned by FreeRTOS (see FreeRTOSConfig.h handler mapping). We
+//   call HAL_SuspendTick() right after HAL_Init() so the HAL doesn't drive
+//   SysTick before the scheduler reprograms it; tasks use vTaskDelay(), not
+//   HAL_Delay().
 #include <cstdint>
 #include <cstdio>
 
@@ -22,7 +23,7 @@ extern "C" {
 
 namespace {
 UART_HandleTypeDef huart2;
-constexpr uint16_t kLedPin = GPIO_PIN_3;
+constexpr uint16_t kLedPin   = GPIO_PIN_3;
 GPIO_TypeDef* const kLedPort = GPIOB;
 }  // namespace
 
@@ -33,7 +34,7 @@ extern "C" int _write(int /*fd*/, char* buf, int len) {
 }
 
 static void clock_init() {
-    RCC_OscInitTypeDef osc = {};
+    RCC_OscInitTypeDef osc  = {};
     osc.OscillatorType      = RCC_OSCILLATORTYPE_HSI;
     osc.HSIState            = RCC_HSI_ON;
     osc.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
@@ -41,22 +42,22 @@ static void clock_init() {
     HAL_RCC_OscConfig(&osc);
 
     RCC_ClkInitTypeDef clk = {};
-    clk.ClockType      = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK |
-                         RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
-    clk.SYSCLKSource   = RCC_SYSCLKSOURCE_HSI;
-    clk.AHBCLKDivider  = RCC_SYSCLK_DIV1;
-    clk.APB1CLKDivider = RCC_HCLK_DIV1;
-    clk.APB2CLKDivider = RCC_HCLK_DIV1;
+    clk.ClockType          = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK |
+                             RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+    clk.SYSCLKSource       = RCC_SYSCLKSOURCE_HSI;
+    clk.AHBCLKDivider      = RCC_SYSCLK_DIV1;
+    clk.APB1CLKDivider     = RCC_HCLK_DIV1;
+    clk.APB2CLKDivider     = RCC_HCLK_DIV1;
     HAL_RCC_ClockConfig(&clk, FLASH_LATENCY_0);
 }
 
 static void led_init() {
     __HAL_RCC_GPIOB_CLK_ENABLE();
     GPIO_InitTypeDef g = {};
-    g.Pin   = kLedPin;
-    g.Mode  = GPIO_MODE_OUTPUT_PP;
-    g.Pull  = GPIO_NOPULL;
-    g.Speed = GPIO_SPEED_FREQ_LOW;
+    g.Pin              = kLedPin;
+    g.Mode             = GPIO_MODE_OUTPUT_PP;
+    g.Pull             = GPIO_NOPULL;
+    g.Speed            = GPIO_SPEED_FREQ_LOW;
     HAL_GPIO_Init(kLedPort, &g);
 }
 
@@ -65,11 +66,11 @@ static void uart_init() {
     __HAL_RCC_USART2_CLK_ENABLE();
 
     GPIO_InitTypeDef g = {};
-    g.Pin       = GPIO_PIN_2 | GPIO_PIN_15;
-    g.Mode      = GPIO_MODE_AF_PP;
-    g.Pull      = GPIO_PULLUP;
-    g.Speed     = GPIO_SPEED_FREQ_HIGH;
-    g.Alternate = GPIO_AF7_USART2;
+    g.Pin              = GPIO_PIN_2 | GPIO_PIN_15;
+    g.Mode             = GPIO_MODE_AF_PP;
+    g.Pull             = GPIO_PULLUP;
+    g.Speed            = GPIO_SPEED_FREQ_HIGH;
+    g.Alternate        = GPIO_AF7_USART2;
     HAL_GPIO_Init(GPIOA, &g);
 
     huart2.Instance            = USART2;
@@ -112,10 +113,10 @@ int main() {
 
     std::printf("\r\n=== FreeRTOS ex01: basic tasks ===\r\n");
 
-    xTaskCreate(blink_task, "blink", configMINIMAL_STACK_SIZE,
-                nullptr, tskIDLE_PRIORITY + 1, nullptr);
-    xTaskCreate(heartbeat_task, "hb", 256,
-                nullptr, tskIDLE_PRIORITY + 1, nullptr);
+    xTaskCreate(blink_task, "blink", configMINIMAL_STACK_SIZE, nullptr,
+                tskIDLE_PRIORITY + 1, nullptr);
+    xTaskCreate(heartbeat_task, "hb", 256, nullptr, tskIDLE_PRIORITY + 1,
+                nullptr);
 
     vTaskStartScheduler();  // does not return unless the heap was too small
 

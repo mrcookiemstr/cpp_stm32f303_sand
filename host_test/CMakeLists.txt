@@ -23,7 +23,13 @@ target_include_directories(host_test PRIVATE
     ${SAND_ROOT}/components/ssd1306/include
     ${SAND_ROOT}/third_party/unity_lite
 )
-target_compile_options(host_test PRIVATE -Wall -Wextra)
+# Warnings as errors by default; pass -DSAND_WERROR=OFF to unblock locally.
+option(SAND_WERROR "Treat warnings as errors" ON)
+set(SAND_WARNINGS -Wall -Wextra)
+if(SAND_WERROR)
+    list(APPEND SAND_WARNINGS -Werror)
+endif()
+target_compile_options(host_test PRIVATE ${SAND_WARNINGS})
 
 enable_testing()
 add_test(NAME unit_tests COMMAND host_test)

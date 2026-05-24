@@ -43,8 +43,8 @@ void ssd1306_demo() {
 
     // Example 3: Draw filled shapes
     g_display->ClearDisplay();
-    g_display->DrawRect(20, 20, 40, 25, true, true);   // Filled rectangle
-    g_display->DrawCircle(100, 30, 8, true, true);     // Filled circle
+    g_display->DrawRect(20, 20, 40, 25, true, true);  // Filled rectangle
+    g_display->DrawCircle(100, 30, 8, true, true);    // Filled circle
     g_display->UpdateDisplay();
     HAL_Delay(2000);
 
@@ -64,18 +64,18 @@ void ssd1306_demo() {
         // Simple number-to-string conversion
         char buf[10];
         int value = count;
-        int idx = 0;
+        int idx   = 0;
         if (value == 0) {
             buf[0] = '0';
-            idx = 1;
+            idx    = 1;
         } else {
             while (value > 0) {
                 buf[idx++] = '0' + (value % 10);
                 value /= 10;
             }
             for (int i = 0; i < idx / 2; i++) {
-                char tmp = buf[i];
-                buf[i] = buf[idx - 1 - i];
+                char tmp         = buf[i];
+                buf[i]           = buf[idx - 1 - i];
                 buf[idx - 1 - i] = tmp;
             }
         }
@@ -97,25 +97,25 @@ void print_number(uint16_t x, uint16_t y, int32_t value) {
     }
 
     char buf[20];
-    int idx = 0;
+    int idx       = 0;
     bool negative = false;
 
     if (value < 0) {
         negative = true;
-        value = -value;
+        value    = -value;
     }
 
     if (value == 0) {
         buf[0] = '0';
-        idx = 1;
+        idx    = 1;
     } else {
         while (value > 0) {
             buf[idx++] = '0' + (value % 10);
             value /= 10;
         }
         for (int i = 0; i < idx / 2; i++) {
-            char tmp = buf[i];
-            buf[i] = buf[idx - 1 - i];
+            char tmp         = buf[i];
+            buf[i]           = buf[idx - 1 - i];
             buf[idx - 1 - i] = tmp;
         }
     }

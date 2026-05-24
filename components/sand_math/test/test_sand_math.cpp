@@ -1,6 +1,5 @@
-#include "unity_lite.hpp"
-
 #include "sand_math.hpp"
+#include "unity_lite.hpp"
 
 TEST_CASE("Adder returns base + x", "[sand_math]") {
     sand::Adder a{10};

@@ -29,12 +29,12 @@ using ProbeFn = ProbeResult (*)(void* ctx, uint8_t addr7);
 // The I2C spec reserves 0x00-0x07 and 0x78-0x7F, so a conventional scan only
 // covers 0x08..0x77 (the same range `i2cdetect` walks by default).
 inline constexpr uint8_t kFirstAddr = 0x08;
-inline constexpr uint8_t kLastAddr = 0x77;
+inline constexpr uint8_t kLastAddr  = 0x77;
 
 struct ScanReport {
-    uint8_t found;     // devices that ACKed and were stored in out[]
-    uint8_t errors;    // addresses that returned ProbeResult::kError
-    bool overflow;     // true if more devices ACKed than `cap` could hold
+    uint8_t found;   // devices that ACKed and were stored in out[]
+    uint8_t errors;  // addresses that returned ProbeResult::kError
+    bool overflow;   // true if more devices ACKed than `cap` could hold
 };
 
 // Scans [first, last] inclusive, probing each address once. ACKing addresses

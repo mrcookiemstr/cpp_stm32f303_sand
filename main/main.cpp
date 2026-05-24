@@ -1,14 +1,13 @@
-#include "stm32f3xx_hal.h"
-
 #include <cstdio>
 
 #include "i2c_scan.hpp"
 #include "sand_math.hpp"
 #include "ssd1306.hpp"
+#include "stm32f3xx_hal.h"
 
 namespace {
-constexpr uint16_t kLedPin = GPIO_PIN_3;
-GPIO_TypeDef* const kLedPort = GPIOB;
+constexpr uint16_t kLedPin            = GPIO_PIN_3;
+GPIO_TypeDef* const kLedPort          = GPIOB;
 constexpr uint32_t kSerialBootDelayMs = 1200;
 }  // namespace
 
@@ -16,9 +15,7 @@ static I2C_HandleTypeDef hi2c1;
 static UART_HandleTypeDef huart2;
 static sand::SSD1306* g_display = nullptr;
 
-extern "C" void SysTick_Handler(void) {
-    HAL_IncTick();
-}
+extern "C" void SysTick_Handler(void) { HAL_IncTick(); }
 
 extern "C" int _write(int /*fd*/, char* buf, int len) {
     HAL_UART_Transmit(&huart2, reinterpret_cast<uint8_t*>(buf),
@@ -27,7 +24,7 @@ extern "C" int _write(int /*fd*/, char* buf, int len) {
 }
 
 static void clock_init() {
-    RCC_OscInitTypeDef osc = {};
+    RCC_OscInitTypeDef osc  = {};
     osc.OscillatorType      = RCC_OSCILLATORTYPE_HSI;
     osc.HSIState            = RCC_HSI_ON;
     osc.HSICalibrationValue = RCC_HSICALIBRATION_DEFAULT;
@@ -35,22 +32,22 @@ static void clock_init() {
     HAL_RCC_OscConfig(&osc);
 
     RCC_ClkInitTypeDef clk = {};
-    clk.ClockType      = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK |
-                         RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
-    clk.SYSCLKSource   = RCC_SYSCLKSOURCE_HSI;
-    clk.AHBCLKDivider  = RCC_SYSCLK_DIV1;
-    clk.APB1CLKDivider = RCC_HCLK_DIV1;
-    clk.APB2CLKDivider = RCC_HCLK_DIV1;
+    clk.ClockType          = RCC_CLOCKTYPE_HCLK | RCC_CLOCKTYPE_SYSCLK |
+                             RCC_CLOCKTYPE_PCLK1 | RCC_CLOCKTYPE_PCLK2;
+    clk.SYSCLKSource       = RCC_SYSCLKSOURCE_HSI;
+    clk.AHBCLKDivider      = RCC_SYSCLK_DIV1;
+    clk.APB1CLKDivider     = RCC_HCLK_DIV1;
+    clk.APB2CLKDivider     = RCC_HCLK_DIV1;
     HAL_RCC_ClockConfig(&clk, FLASH_LATENCY_0);
 }
 
 static void led_init() {
     __HAL_RCC_GPIOB_CLK_ENABLE();
     GPIO_InitTypeDef gpio = {};
-    gpio.Pin   = kLedPin;
-    gpio.Mode  = GPIO_MODE_OUTPUT_PP;
-    gpio.Pull  = GPIO_NOPULL;
-    gpio.Speed = GPIO_SPEED_FREQ_LOW;
+    gpio.Pin              = kLedPin;
+    gpio.Mode             = GPIO_MODE_OUTPUT_PP;
+    gpio.Pull             = GPIO_NOPULL;
+    gpio.Speed            = GPIO_SPEED_FREQ_LOW;
     HAL_GPIO_Init(kLedPort, &gpio);
 }
 
@@ -59,11 +56,11 @@ static void uart_init() {
     __HAL_RCC_USART2_CLK_ENABLE();
 
     GPIO_InitTypeDef gpio = {};
-    gpio.Pin       = GPIO_PIN_2 | GPIO_PIN_15;  // TX on PA2, RX on PA15
-    gpio.Mode      = GPIO_MODE_AF_PP;
-    gpio.Pull      = GPIO_PULLUP;
-    gpio.Speed     = GPIO_SPEED_FREQ_HIGH;
-    gpio.Alternate = GPIO_AF7_USART2;
+    gpio.Pin              = GPIO_PIN_2 | GPIO_PIN_15;  // TX on PA2, RX on PA15
+    gpio.Mode             = GPIO_MODE_AF_PP;
+    gpio.Pull             = GPIO_PULLUP;
+    gpio.Speed            = GPIO_SPEED_FREQ_HIGH;
+    gpio.Alternate        = GPIO_AF7_USART2;
     HAL_GPIO_Init(GPIOA, &gpio);
 
     huart2.Instance                    = USART2;
@@ -84,11 +81,11 @@ static void uart_init() {
 static void i2c_gpio_init() {
     __HAL_RCC_GPIOB_CLK_ENABLE();
     GPIO_InitTypeDef gpio = {};
-    gpio.Pin       = GPIO_PIN_6 | GPIO_PIN_7;  // SCL on PB6, SDA on PB7
-    gpio.Mode      = GPIO_MODE_AF_OD;
-    gpio.Pull      = GPIO_PULLUP;
-    gpio.Speed     = GPIO_SPEED_FREQ_HIGH;
-    gpio.Alternate = GPIO_AF4_I2C1;
+    gpio.Pin              = GPIO_PIN_6 | GPIO_PIN_7;  // SCL on PB6, SDA on PB7
+    gpio.Mode             = GPIO_MODE_AF_OD;
+    gpio.Pull             = GPIO_PULLUP;
+    gpio.Speed            = GPIO_SPEED_FREQ_HIGH;
+    gpio.Alternate        = GPIO_AF4_I2C1;
     HAL_GPIO_Init(GPIOB, &gpio);
 }
 
@@ -215,12 +212,14 @@ int main() {
 
             // Counter display
             char counter_buf[30];
-            snprintf(counter_buf, sizeof(counter_buf), "Uptime: %d sec", counter / 2);
+            snprintf(counter_buf, sizeof(counter_buf), "Uptime: %d sec",
+                     counter / 2);
             g_display->DrawString(0, 45, counter_buf, true);
 
             // Bottom status bar
             g_display->DrawLine(0, 55, 127, 55, true);
-            const char* led_status = (counter % 2 == 0) ? "LED: ON" : "LED: OFF";
+            const char* led_status =
+                (counter % 2 == 0) ? "LED: ON" : "LED: OFF";
             g_display->DrawString(0, 58, led_status, true);
 
             g_display->UpdateDisplay();
