@@ -1,0 +1,11 @@
+build/
+.vscode/
+.claude/
+.cache/
+*.o
+*.elf
+*.bin
+*.hex
+*.map
+compile_commands.json
+.DS_Store
